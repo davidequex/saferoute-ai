@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafeRoute AI - Curb Detection System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --accent: #f59e0b;
+            --accent-dark: #d97706;
+            --success: #10b981;
+            --error: #ef4444;
+            --warning: #f59e0b;
+            
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+            
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+            background: linear-gradient(135deg, var(--gray-50) 0%, var(--gray-100) 100%);
+            color: var(--gray-800);
+            min-height: 100vh;
+            line-height: 1.5;
+        }
+
+        .header {
+            background: white;
+            border-bottom: 1px solid var(--gray-200);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: var(--gray-900);
+        }
+
+        .ai-badge {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 3rem 2rem;
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        .content-area {
+            background: white;
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--gray-200);
+        }
+
+        .sidebar {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--gray-200);
+            position: sticky;
+            top: 6rem;
+        }
+
+        .hero-section {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .hero-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--gray-900);
+            margin-bottom: 0.5rem;
+        }
+
+        .hero-subtitle {
+            font-size: 1.125rem;
+            color: var(--gray-600);
+            margin-bottom: 1rem;
+        }
+
+        .hero-description {
+            color: var(--gray-500);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .upload-section {
+            margin-bottom: 2rem;
+        }
+
+        .upload-area {
+            border: 2px dashed var(--gray-300);
+            border-radius: 1rem;
+            padding: 3rem 2rem;
+            text-align: center;
+            background: var(--gray-50);
+            transition: all 0.2s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upload-area:hover {
+            border-color: var(--primary);
+            background: #eff6ff;
+            transform: translateY(-2px);
+        }
+
+        .upload-area.dragover {
+            border-color: var(--primary);
+            background: #eff6ff;
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            width: 4rem;
+            height: 4rem;
+            background: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .upload-text {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--gray-900);
+            margin-bottom: 0.5rem;
+        }
+
+        .upload-subtext {
+            color: var(--gray-500);
+            margin-bottom: 1rem;
+        }
+
+        .upload-btn {
+            background: var(--primary);
+            color: white;
+            padding: 0.75rem 2rem;
+            border: none;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .upload-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .status-section {
+            margin-bottom: 2rem;
+        }
+
+        .status {
+            padding: 1rem 1.5rem;
+            border-radius: 0.75rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .status.processing {
+            background: #fef3c7;
+            border: 1px solid #f59e0b;
+            color: #92400e;
+        }
+
+        .status.success {
+            background: #d1fae5;
+            border: 1px solid #10b981;
+            color: #065f46;
+        }
+
+        .status.error {
+            background: #fee2e2;
+            border: 1px solid #ef4444;
+            color: #991b1b;
+        }
+
+        .progress-container {
+            margin-bottom: 1rem;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 0.5rem;
+            background: var(--gray-200);
+            border-radius: 9999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            width: 0%;
+            transition: width 0.3s ease;
+            border-radius: 9999px;
+        }
+
+        .progress-text {
+            font-size: 0.875rem;
+            color: var(--gray-600);
+            margin-top: 0.5rem;
+        }
+
+        .download-section {
+            text-align: center;
+        }
+
+        .download-btn {
+            background: var(--success);
+            color: white;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            font-size: 1.125rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            box-shadow: var(--shadow);
+        }
+
+        .download-btn:hover {
+            background: #059669;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stats-header {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--gray-900);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .stat-card {
+            background: var(--gray-50);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border: 1px solid var(--gray-200);
+        }
+
+        .stat-type {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--gray-700);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-detail {
+            font-size: 0.75rem;
+            color: var(--gray-500);
+        }
+
+        .features-section {
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--gray-200);
+        }
+
+        .features-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--gray-700);
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+            font-size: 0.875rem;
+            color: var(--gray-600);
+        }
+
+        .feature-icon {
+            width: 1.25rem;
+            height: 1.25rem;
+            background: var(--success);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .main-container {
+                grid-template-columns: 1fr;
+                padding: 2rem 1rem;
+            }
+            
+            .header-content {
+                padding: 0 1rem;
+            }
+            
+            .hero-title {
+                font-size: 1.5rem;
+            }
+            
+            .upload-area {
+                padding: 2rem 1rem;
+            }
+        }
+
+        /* Animations */
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .spinner {
+            animation: spin 1s linear infinite;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <span></span>
+                SpeedRoute
+            </div>
+        
+        </div>
+    </header>
+
+    <main class="main-container">
+        <div class="content-area">
+            <section class="hero-section">
+                <h1 class="hero-title">Intelligent Curb Detection</h1>
+                <p class="hero-subtitle">Advanced Computer Vision for Traffic Control</p>
+                <p class="hero-description">
+                    Upload aerial imagery and our AI system automatically detects curb lines, 
+                    optimizing parameters based on image type for maximum accuracy.
+                </p>
+            </section>
+
+            <section class="upload-section">
+                <div class="upload-area" id="upload-area">
+                    <div class="upload-icon">📁</div>
+                    <div class="upload-text">Drop your image here</div>
+                    <div class="upload-subtext">or click to browse files</div>
+                    <input type="file" id="file-input" class="file-input" accept="image/*">
+                    <button class="upload-btn" onclick="document.getElementById('file-input').click()">
+                        <span>📤</span>
+                        Choose Image
+                    </button>
+                </div>
+            </section>
+
+            <section class="status-section">
+                <div id="status" class="hidden"></div>
+                <div id="progress-container" class="progress-container hidden">
+                    <div class="progress-bar">
+                        <div id="progress-fill" class="progress-fill"></div>
+                    </div>
+                    <div id="progress-text" class="progress-text">Processing...</div>
+                </div>
+            </section>
+
+            <section class="download-section">
+                <button id="download-btn" class="download-btn hidden">
+                    <span>⬇️</span>
+                    Download DXF File
+                </button>
+            </section>
+        </div>
+
+        <aside class="sidebar">
+            <div class="stats-header">
+                <span>📊</span>
+                Performance Stats
+            </div>
+            
+            <div id="residential-stats" class="stat-card">
+                <div class="stat-type">Residential</div>
+                <div class="stat-value">--</div>
+                <div class="stat-detail">Success Rate</div>
+            </div>
+            
+            <div id="commercial-stats" class="stat-card">
+                <div class="stat-type">Commercial</div>
+                <div class="stat-value">--</div>
+                <div class="stat-detail">Success Rate</div>
+            </div>
+            
+            <div id="highway-stats" class="stat-card">
+                <div class="stat-type">Highway</div>
+                <div class="stat-value">--</div>
+                <div class="stat-detail">Success Rate</div>
+            </div>
+
+            <div class="features-section">
+                <div class="features-title">AI Features</div>
+                <div class="feature-item">
+                    <div class="feature-icon">✓</div>
+                    Auto Image Classification
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">✓</div>
+                    Parameter Optimization
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">✓</div>
+                    Performance Learning
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">✓</div>
+                    Real-time Adaptation
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <script>
+        class SafeRouteAI {
+            constructor() {
+                this.initializeElements();
+                this.setupEventListeners();
+                this.loadStats();
+                this.currentFilename = null;
+            }
+
+            initializeElements() {
+                this.fileInput = document.getElementById('file-input');
+                this.uploadArea = document.getElementById('upload-area');
+                this.status = document.getElementById('status');
+                this.progressContainer = document.getElementById('progress-container');
+                this.progressFill = document.getElementById('progress-fill');
+                this.progressText = document.getElementById('progress-text');
+                this.downloadBtn = document.getElementById('download-btn');
+            }
+
+            setupEventListeners() {
+                // File input change
+                this.fileInput.addEventListener('change', (e) => {
+                    if (e.target.files.length > 0) {
+                        this.handleFile(e.target.files[0]);
+                    }
+                });
+
+                // Drag and drop
+                this.uploadArea.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    this.uploadArea.classList.add('dragover');
+                });
+
+                this.uploadArea.addEventListener('dragleave', (e) => {
+                    e.preventDefault();
+                    this.uploadArea.classList.remove('dragover');
+                });
+
+                this.uploadArea.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    this.uploadArea.classList.remove('dragover');
+                    const files = e.dataTransfer.files;
+                    if (files.length > 0) {
+                        this.handleFile(files[0]);
+                    }
+                });
+
+                // Download button
+                this.downloadBtn.addEventListener('click', () => {
+                    window.location.href = '/download';
+                });
+            }
+
+            async loadStats() {
+                try {
+                    const response = await fetch('/stats');
+                    const stats = await response.json();
+                    this.updateStatsDisplay(stats);
+                } catch (error) {
+                    console.error('Failed to load stats:', error);
+                }
+            }
+
+            updateStatsDisplay(stats) {
+                const types = ['residential', 'commercial', 'highway'];
+                
+                types.forEach(type => {
+                    const card = document.getElementById(`${type}-stats`);
+                    const valueEl = card.querySelector('.stat-value');
+                    const detailEl = card.querySelector('.stat-detail');
+                    
+                    if (stats[type]) {
+                        valueEl.textContent = `${(stats[type].success_rate * 100).toFixed(0)}%`;
+                        detailEl.textContent = `${stats[type].total_processed} images processed`;
+                    }
+                });
+            }
+
+            async handleFile(file) {
+                this.showStatus('🔄 Analyzing image...', 'processing');
+                this.showProgress(20, 'Uploading and analyzing image type...');
+                
+                const formData = new FormData();
+                formData.append('file', file);
+                
+                try {
+                    // Upload
+                    const uploadResponse = await fetch('/upload', {
+                        method: 'POST',
+                        body: formData
+                    });
+                    
+                    if (!uploadResponse.ok) {
+                        throw new Error('Upload failed');
+                    }
+                    
+                    const uploadResult = await uploadResponse.json();
+                    this.currentFilename = uploadResult.filename;
+                    
+                    this.showProgress(50, `Optimizing for ${uploadResult.image_type} imagery...`);
+                    
+                    // Process
+                    const processResponse = await fetch('/process', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            filename: this.currentFilename
+                        })
+                    });
+                    
+                    if (!processResponse.ok) {
+                        throw new Error('Processing failed');
+                    }
+                    
+                    const processResult = await processResponse.json();
+                    
+                    this.showProgress(100, 'Complete!');
+                    
+                    const message = `🎯 Success! Found ${processResult.lines_detected} curb lines
+                                   <br><small>Type: ${processResult.image_type} • Time: ${processResult.processing_time} • Confidence: ${processResult.confidence_score}</small>`;
+                    
+                    this.showStatus(message, 'success');
+                    this.showDownloadButton();
+                    
+                    // Refresh stats
+                    setTimeout(() => this.loadStats(), 1000);
+                    
+                } catch (error) {
+                    this.showStatus(`❌ Error: ${error.message}`, 'error');
+                    this.hideProgress();
+                }
+            }
+
+            showStatus(message, type) {
+                this.status.innerHTML = message;
+                this.status.className = `status ${type}`;
+                this.status.classList.remove('hidden');
+            }
+
+            showProgress(percent, text = 'Processing...') {
+                this.progressContainer.classList.remove('hidden');
+                this.progressFill.style.width = `${percent}%`;
+                this.progressText.textContent = text;
+            }
+
+            hideProgress() {
+                this.progressContainer.classList.add('hidden');
+                this.progressFill.style.width = '0%';
+            }
+
+            showDownloadButton() {
+                this.downloadBtn.classList.remove('hidden');
+            }
+        }
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', () => {
+            new SafeRouteAI();
+        });
+    </script>
+</body>
+</html>
